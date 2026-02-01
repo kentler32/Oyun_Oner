@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EI HYPER AI | ULTIMATE HARDWARE & GAMING HUB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030303; --panel: #0a0a0a; --accent: #00ff88; --accent-dark: #008f4c;
+            --sub: #161616; --text: #f0f0f0; --secondary: #777; --error: #ff4b2b;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Space Grotesk',sans-serif; }
+        body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* HEADER */
+        header { padding: 15px 30px; border-bottom: 1px solid var(--sub); display: flex; justify-content: space-between; align-items: center; background: var(--panel); }
+        .logo { font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -1px; }
+        .logo span { color: var(--accent); }
+        .system-status { display: flex; gap: 20px; font-size: 11px; color: var(--secondary); }
+        .status-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; display: inline-block; margin-right: 5px; box-shadow: 0 0 10px var(--accent); }
+
+        .wrapper { display: flex; flex: 1; overflow: hidden; }
+
+        /* LEFT PANEL: DATABASE & DISCOVERY */
+        aside.left-bar { width: 320px; border-right: 1px solid var(--sub); display: flex; flex-direction: column; background: var(--panel); }
+        .panel-title { padding: 20px; font-size: 14px; font-weight: 700; border-bottom: 1px solid var(--sub); display: flex; justify-content: space-between; }
+        .db-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .db-item { padding: 12px; border: 1px solid var(--sub); margin-bottom: 8px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 12px; }
+        .db-item:hover { background: #111; border-color: var(--accent); }
+        .db-item .type { font-size: 9px; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+
+        /* MAIN: GAME FEED */
+        main { flex: 1; padding: 20px; overflow-y: auto; background: var(--bg); }
+        .filter-zone { margin-bottom: 25px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .f-btn { padding: 8px 16px; background: var(--panel); border: 1px solid var(--sub); color: var(--secondary); border-radius: 4px; cursor: pointer; font-size: 11px; }
+        .f-btn.active { border-color: var(--accent); color: var(--accent); }
+
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+        .game-card { background: var(--panel); border: 1px solid var(--sub); border-radius: 12px; overflow: hidden; transition: 0.3s; position: relative; }
+        .game-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        .game-img-placeholder { height: 120px; background: linear-gradient(45deg, #111, #1a1a1a); position: relative; }
+        .game-card .content { padding: 15px; }
+        .game-card h4 { font-size: 16px; margin-bottom: 5px; }
+        .game-card p { font-size: 11px; color: var(--secondary); height: 32px; overflow: hidden; }
+        .spec-tag { display: inline-block; padding: 3px 8px; background: #111; border-radius: 4px; font-size: 10px; margin-top: 10px; border: 1px solid #222; }
+
+        /* RIGHT PANEL: TERMINAL & AI */
+        aside.right-bar { width: 400px; border-left: 1px solid var(--sub); display: flex; flex-direction: column; background: #000; }
+        #terminal { flex: 1; padding: 20px; overflow-y: auto; font-family: 'Fira Code', monospace; }
+        .entry { margin-bottom: 15px; animation: slideUp 0.3s ease; }
+        .entry.user { color: #fff; border-left: 2px solid #333; padding-left: 10px; }
+        .entry.ai { color: var(--text); background: rgba(0, 255, 136, 0.03); padding: 10px; border-radius: 4px; }
+        .cmd-line { display: flex; padding: 15px; background: var(--panel); border-top: 1px solid var(--sub); }
+        .cmd-in { flex: 1; background: transparent; border: none; color: var(--accent); outline: none; font-family: 'Fira Code', monospace; font-size: 13px; }
+        
+        /* DATA TABLES */
+        .comp-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+        .comp-table th, .comp-table td { border: 1px solid #222; padding: 6px; text-align: left; }
+        .comp-table th { background: #111; color: var(--accent); }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #222; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">EI HYPER <span>AI</span> v4.0</div>
+    <div class="system-status">
+        <span><div class="status-dot"></div> CORE: AKTİF</span>
+        <span>LATENCY: 12ms</span>
+        <span id="clock">00:00:00</span>
+    </div>
+</header>
+
+<div class="wrapper">
+    <aside class="left-bar">
+        <div class="panel-title">BİLEŞEN VERİTABANI <span style="color:var(--accent)" id="db-count">0</span></div>
+        <div class="db-list" id="db-list">
+            </div>
+    </aside>
+
+    <main>
+        <div class="filter-zone" id="filter-bar">
+            <button class="f-btn active" onclick="app.filter('all', this)">HEPSİ</button>
+            <button class="f-btn" onclick="app.filter('rpg', this)">RPG</button>
+            <button class="f-btn" onclick="app.filter('shooter', this)">FPS</button>
+            <button class="f-btn" onclick="app.filter('action', this)">AKSİYON</button>
+            <button class="f-btn" onclick="app.filter('simulator', this)">SİMÜLATÖR</button>
+        </div>
+        <div class="game-grid" id="game-grid">
+            </div>
+    </main>
+
+    <aside class="right-bar">
+        <div id="terminal"></div>
+        <div class="cmd-line">
+            <span style="color:var(--accent); margin-right:10px;">&gt;</span>
+            <input type="text" id="cmd-in" class="cmd-in" placeholder="Komut yazın (örn: help, vs, build)..." autocomplete="off">
+        </div>
+    </aside>
+</div>
+
+<script>
+/**
+ * DATA LAYER: SOMUT VERİ HACMİ
+ * Eyyüp, burası kodun "etini kemiğini" oluşturan devasa veri seti.
+ */
+const DATA = {
+    games: [
+        { id:1, name:"Elden Ring", genre:"rpg", rank:9.5, cpu:"R5 3600", gpu:"RTX 3060", desc:"Zorlu açık dünya aksiyon RPG." },
+        { id:2, name:"Cyberpunk 2077", genre:"rpg", rank:9.2, cpu:"i5-12400", gpu:"RTX 3070", desc:"Night City'de distopik bir gelecek." },
+        { id:3, name:"Valorant", genre:"shooter", rank:8.7, cpu:"i3-9100", gpu:"GTX 1050 Ti", desc:"Rekabetçi taktiksel shooter." },
+        { id:4, name:"Flight Simulator", genre:"simulator", rank:9.8, cpu:"i7-13700K", gpu:"RTX 4080", desc:"Dünya çapında uçuş simülasyonu." },
+        { id:5, name:"RDR 2", genre:"action", rank:9.9, cpu:"R7 3700X", gpu:"RTX 2060 Super", desc:"Vahşi batı efsanesi." },
+        { id:6, name:"CS:2", genre:"shooter", rank:8.3, cpu:"R5 5600", gpu:"GTX 1660", desc:"Valve'ın efsanevi FPS oyunu." },
+        { id:7, name:"Starfield", genre:"rpg", rank:8.0, cpu:"i5-13600K", gpu:"RTX 3080", desc:"Uzay keşif RPG." },
+        { id:8, name:"Forza Horizon 5", genre:"simulator", rank:9.4, cpu:"R5 5500", gpu:"RTX 3060 Ti", desc:"Meksika sokaklarında yarış." },
+        { id:9, name:"Baldur's Gate 3", genre:"rpg", rank:9.7, cpu:"i7-12700", gpu:"RTX 3070", desc:"D&D tabanlı devasa RPG." },
+        { id:10, name:"Alan Wake 2", genre:"action", rank:9.4, cpu:"i7-14700K", gpu:"RTX 4070 Ti", desc:"Karanlık bir gerilim hikayesi." },
+        { id:11, name:"The Witcher 3", genre:"rpg", rank:9.9, cpu:"i5-8400", gpu:"GTX 1070", desc:"Canavar avcısı Geralt." },
+        { id:12, name:"Spider-Man 2", genre:"action", rank:9.3, cpu:"i5-12600", gpu:"RTX 3060", desc:"Ağ fırlatma ve aksiyon." }
+        // ... Veri seti istenildiği kadar genişletilebilir
+    ],
+    gpus: [
+        { name:"RTX 4090", power:100, vram:"24GB", price:85000, perf:"Süper" },
+        { name:"RTX 4080 Super", power:88, vram:"16GB", price:48000, perf:"Üst Düzey" },
+        { name:"RTX 4070 Ti", power:75, vram:"12GB", price:35000, perf:"Yüksek" },
+        { name:"RTX 3060", power:45, vram:"12GB", price:12000, perf:"Orta" },
+        { name:"RX 7900 XTX", power:92, vram:"24GB", price:44000, perf:"Üst Düzey" },
+        { name:"RX 6700 XT", power:55, vram:"12GB", price:14000, perf:"Orta-Yüksek" },
+        { name:"GTX 1650", power:15, vram:"4GB", price:6000, perf:"Giriş" }
+    ],
+    cpus: [
+        { name:"i9-14900K", cores:24, threads:32, price:24000 },
+        { name:"R9 7950X3D", cores:16, threads:32, price:26000 },
+        { name:"i5-13600K", cores:14, threads:20, price:11000 },
+        { name:"R5 7600", cores:6, threads:12, price:8000 }
+    ],
+    responses: {
+        welcome: ["Selam Eyyüp! Sistem taraması tamamlandı. Her şey yolunda.", "Eyyüp, yeni bir donanım canavarı mı topluyoruz?", "Terminal emrinde. Ne yapalım?"],
+        error: ["Bu komutu anlayamadım. 'help' yazarak listeyi görebilirsin.", "Veritabanında böyle bir kayıt yok.", "Sistem hatası: Komut dizini geçersiz."]
+    }
+};
+
+/**
+ * CORE ENGINE: MANTIKSAL VE SOMUT İŞLEMLER
+ */
+const app = {
+    init() {
+        this.updateClock();
+        this.renderDatabase();
+        this.renderGames(DATA.games);
+        this.aiReply(DATA.responses.welcome[Math.floor(Math.random()*3)]);
+        
+        document.getElementById('cmd-in').addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') this.handleCommand(e.target.value);
+        });
+
+        setInterval(() => this.updateClock(), 1000);
+    },
+
+    updateClock() {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toLocaleTimeString();
+    },
+
+    renderDatabase() {
+        const list = document.getElementById('db-list');
+        list.innerHTML = "";
+        DATA.gpus.forEach(g => {
+            list.innerHTML += `<div class="db-item" onclick="app.handleCommand('info ${g.name}')">
+                <div class="type">GPU</div>
+                <strong>${g.name}</strong> - ${g.vram}
+            </div>`;
+        });
+        document.getElementById('db-count').innerText = DATA.gpus.length + DATA.cpus.length;
+    },
+
+    renderGames(games) {
+        const grid = document.getElementById('game-grid');
+        grid.innerHTML = "";
+        games.forEach(g => {
+            grid.innerHTML += `
+                <div class="game-card" onclick="app.analyze('${g.name}')">
+                    <div class="game-img-placeholder">
+                        <div style="position:absolute; bottom:10px; right:10px; background:var(--accent); color:#000; padding:2px 6px; font-weight:700; font-size:10px; border-radius:4px;">${g.rank}</div>
+                    </div>
+                    <div class="content">
+                        <h4>${g.name}</h4>
+                        <p>${g.desc}</p>
+                        <div class="spec-tag">Önerilen: ${g.gpu}</div>
+                    </div>
+                </div>
+            `;
+        });
+    },
+
+    filter(genre, btn) {
+        document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filtered = genre === 'all' ? DATA.games : DATA.games.filter(g => g.genre === genre);
+        this.renderGames(filtered);
+    },
+
+    handleCommand(raw) {
+        const input = raw.trim().toLowerCase();
+        if(!input) return;
+        this.userMsg(raw);
+        document.getElementById('cmd-in').value = "";
+
+        setTimeout(() => {
+            if(input === 'help') {
+                this.aiReply("Komutlar: <br><b>vs [GPU] [GPU]</b>: Kıyasla<br><b>info [İsim]</b>: Bilgi al<br><b>build [Bütçe]</b>: Sistem topla<br><b>clear</b>: Temizle");
+            } 
+            else if(input.startsWith('vs ')) {
+                this.compare(input);
+            }
+            else if(input.startsWith('build ')) {
+                this.buildPC(input.split(' ')[1]);
+            }
+            else if(input === 'clear') {
+                document.getElementById('terminal').innerHTML = "";
+                this.aiReply("Terminal sıfırlandı.");
+            }
+            else {
+                this.aiReply(DATA.responses.error[Math.floor(Math.random()*3)]);
+            }
+        }, 500);
+    },
+
+    compare(cmd) {
+        const parts = cmd.toUpperCase().split(' VS ');
+        const gpu1 = DATA.gpus.find(g => parts[0].includes(g.name));
+        const gpu2 = DATA.gpus.find(g => parts[1] && parts[1].includes(g.name));
+
+        if(gpu1 && gpu2) {
+            let table = `<table class="comp-table">
+                <tr><th>Özellik</th><th>${gpu1.name}</th><th>${gpu2.name}</th></tr>
+                <tr><td>Performans</td><td>%${gpu1.power}</td><td>%${gpu2.power}</td></tr>
+                <tr><td>VRAM</td><td>${gpu1.vram}</td><td>${gpu2.vram}</td></tr>
+                <tr><td>Fiyat</td><td>${gpu1.price} TL</td><td>${gpu2.price} TL</td></tr>
+            </table>`;
+            this.aiReply(table);
+        } else {
+            this.aiReply("Kıyaslanacak GPU'ları tam yazmalısın. Örn: vs RTX 3060 vs RTX 4090");
+        }
+    },
+
+    buildPC(budget) {
+        const b = parseInt(budget);
+        if(isNaN(b)) return this.aiReply("Lütfen geçerli bir bütçe girin.");
+        
+        const gpu = DATA.gpus.sort((x,y) => y.price - x.price).find(g => g.price < b * 0.4);
+        const cpu = DATA.cpus.sort((x,y) => y.price - x.price).find(c => c.price < b * 0.2);
+
+        if(gpu && cpu) {
+            this.aiReply(`<b>${b} TL İçin Önerilen Sistem:</b><br>GPU: ${gpu.name}<br>CPU: ${cpu.name}<br>Kalan: ${b - (gpu.price + cpu.price)} TL (Kasa, RAM ve PSU için).`);
+        } else {
+            this.aiReply("Bu bütçeye uygun güncel bileşen bulunamadı.");
+        }
+    },
+
+    analyze(name) {
+        const g = DATA.games.find(x => x.name === name);
+        this.userMsg(`Analiz: ${name}`);
+        setTimeout(() => {
+            this.aiReply(`<b>${g.name}</b> için analiz tamamlandı. Gereken GPU gücü: %${Math.floor(g.rank * 6)}. Mevcut veritabanındaki kartların çoğuyla uyumlu.`);
+        }, 400);
+    },
+
+    userMsg(txt) {
+        const t = document.getElementById('terminal');
+        t.innerHTML += `<div class="entry user">Eyyüp: ${txt}</div>`;
+        t.scrollTop = t.scrollHeight;
+    },
+
+    aiReply(txt) {
+        const t = document.getElementById('terminal');
+        t.innerHTML += `<div class="entry ai"><b>AI:</b> ${txt}</div>`;
+        t.scrollTop = t.scrollHeight;
+    }
+};
+
+app.init();
+</script>
+</body>
+</html>
